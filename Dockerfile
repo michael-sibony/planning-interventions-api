@@ -12,7 +12,7 @@ RUN gradle bootJar --no-daemon --quiet \
  && java -Djarmode=tools -jar build/libs/application.jar extract --layers --destination build/extrait
 
 # --- Étape 2 : exécution (JRE 21 seul, utilisateur non root) -----------------------------------
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 
 LABEL org.opencontainers.image.title="planning-interventions-api" \
       org.opencontainers.image.description="API de planification d'interventions de techniciens" \
