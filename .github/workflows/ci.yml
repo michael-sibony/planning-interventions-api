@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+  GRADLE_VERSION: "8.14.8"
+
+jobs:
+  lint:
+    name: Lint (ktlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: ktlint
+        id: ktlint
+        run: gradle ktlintCheck --continue
+
+      - name: Corrections proposées par ktlintFormat
+        if: failure() && steps.ktlint.outcome == 'failure'
+        run: |
+          gradle ktlintFormat --continue || true
+          git diff
+
+      - name: Génération du wrapper Gradle
+        if: always()
+        run: gradle wrapper --gradle-version "$GRADLE_VERSION" --distribution-type bin
+
+      - name: Wrapper Gradle généré
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-wrapper
+          path: |
+            gradlew
+            gradlew.bat
+            gradle/wrapper/
+
+  tests:
+    name: Tests et build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Tests (JUnit 5, H2) et construction du jar
+        run: gradle test bootJar
+
+      - name: Rapports de tests et de couverture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports
+          path: build/reports/
+
+  image:
+    name: Image Docker (build, test de fumée PostgreSQL, publication GHCR)
+    needs: [lint, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Métadonnées de l'image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+            type=ref,event=pr
+
+      - name: Construction (chargée localement pour le test de fumée)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: planning-interventions-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Test de fumée (API + PostgreSQL 17 via Docker Compose)
+        env:
+          IMAGE_API: planning-interventions-api:ci
+        run: |
+          test "$(docker run --rm --entrypoint id planning-interventions-api:ci -u)" = "10001"
+          docker compose up --detach --no-build --wait --wait-timeout 180
+          sh scripts/test-fumee.sh http://localhost:8080
+          docker compose logs api | tail -n 20
+          docker compose down --volumes
+
+      - name: Connexion à GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publication sur GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          sbom: true
+          provenance: mode=max

@@ -1,0 +1,12 @@
+.git
+.github
+.gitlab-ci.yml
+.gradle
+.idea
+build
+gradle
+gradlew
+gradlew.bat
+scripts
+docker-compose.yml
+*.md

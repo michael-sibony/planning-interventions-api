@@ -1,0 +1,35 @@
+# Lancement local : docker compose up --build
+# Les valeurs par défaut ci-dessous servent uniquement au poste de développement.
+name: planning
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: planning
+      POSTGRES_USER: planning
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-planning}
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planning -d planning"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ${IMAGE_API:-planning-interventions-api:local}
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning
+      SPRING_DATASOURCE_USERNAME: planning
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-planning}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  donnees-postgres:
