@@ -21,7 +21,4 @@ class RegleMetierException(message: String) : ErreurMetierException(message)
 class TransitionInvalideException(message: String) : ErreurMetierException(message)
 
 /** Le technicien est déjà occupé sur tout ou partie du créneau. */
-class ChevauchementException(
-    message: String,
-    val interventionsEnConflit: List<UUID>,
-) : ErreurMetierException(message)
+class ChevauchementException(message: String, val interventionsEnConflit: List<UUID>) : ErreurMetierException(message)

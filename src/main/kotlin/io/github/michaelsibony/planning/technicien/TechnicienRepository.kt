@@ -13,10 +13,7 @@ import java.util.UUID
 interface TechnicienRepository : JpaRepository<Technicien, UUID> {
     fun existsByMatricule(matricule: String): Boolean
 
-    fun findByActif(
-        actif: Boolean,
-        pageable: Pageable,
-    ): Page<Technicien>
+    fun findByActif(actif: Boolean, pageable: Pageable): Page<Technicien>
 
     /**
      * Charge le technicien avec un verrou en écriture (SELECT ... FOR UPDATE) : deux affectations
@@ -37,11 +34,7 @@ interface TechnicienRepository : JpaRepository<Technicien, UUID> {
         order by t.nom, t.id
         """,
     )
-    fun disponibles(
-        debut: Instant,
-        fin: Instant,
-        statuts: Collection<StatutIntervention>,
-    ): List<Technicien>
+    fun disponibles(debut: Instant, fin: Instant, statuts: Collection<StatutIntervention>): List<Technicien>
 
     @Query(
         """

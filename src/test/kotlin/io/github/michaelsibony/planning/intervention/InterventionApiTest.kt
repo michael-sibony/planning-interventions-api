@@ -224,12 +224,9 @@ class InterventionApiTest : TestIntegration() {
         }
     }
 
-    private fun deplacer(
-        interventionId: UUID,
-        debut: Int,
-        fin: Int,
-    ) = mockMvc.put("/api/interventions/$interventionId/creneau") {
-        contentType = MediaType.APPLICATION_JSON
-        content = corps(CreneauRequete(heure(debut), heure(fin)))
-    }
+    private fun deplacer(interventionId: UUID, debut: Int, fin: Int) =
+        mockMvc.put("/api/interventions/$interventionId/creneau") {
+            contentType = MediaType.APPLICATION_JSON
+            content = corps(CreneauRequete(heure(debut), heure(fin)))
+        }
 }

@@ -7,10 +7,7 @@ import java.time.Instant
  * Plage horaire semi-ouverte [debut, fin[ : deux créneaux qui se touchent (l'un finit à 10 h,
  * l'autre commence à 10 h) ne se chevauchent pas.
  */
-data class Creneau(
-    val debut: Instant,
-    val fin: Instant,
-) {
+data class Creneau(val debut: Instant, val fin: Instant) {
     init {
         if (!debut.isBefore(fin)) {
             throw DonneesInvalidesException("Le début du créneau doit précéder sa fin")

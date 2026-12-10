@@ -67,10 +67,7 @@ class InterventionService(
      * Affecte l'intervention au technicien. Le technicien est verrouillé pendant la vérification
      * pour qu'aucune autre affectation concurrente ne puisse créer de chevauchement.
      */
-    fun affecter(
-        id: UUID,
-        technicienId: UUID,
-    ): InterventionReponse {
+    fun affecter(id: UUID, technicienId: UUID): InterventionReponse {
         val intervention = charger(id)
         if (!intervention.statut.replanifiable) {
             throw TransitionInvalideException("Une intervention ${intervention.statut} ne peut plus être affectée")
@@ -107,10 +104,7 @@ class InterventionService(
         return intervention.enReponse()
     }
 
-    fun replanifier(
-        id: UUID,
-        requete: CreneauRequete,
-    ): InterventionReponse {
+    fun replanifier(id: UUID, requete: CreneauRequete): InterventionReponse {
         val creneau = Creneau(requete.debut, requete.fin)
         val intervention = charger(id)
         if (!intervention.statut.replanifiable) {
@@ -128,10 +122,7 @@ class InterventionService(
         return intervention.enReponse()
     }
 
-    fun changerStatut(
-        id: UUID,
-        cible: StatutIntervention,
-    ): InterventionReponse {
+    fun changerStatut(id: UUID, cible: StatutIntervention): InterventionReponse {
         val intervention = charger(id)
         if (cible !in intervention.statut.transitionsPossibles) {
             throw TransitionInvalideException("Passage du statut ${intervention.statut} au statut $cible impossible")
@@ -141,11 +132,7 @@ class InterventionService(
         return intervention.enReponse()
     }
 
-    private fun verifierDisponibilite(
-        technicien: Technicien,
-        creneau: Creneau,
-        interventionExclue: UUID,
-    ) {
+    private fun verifierDisponibilite(technicien: Technicien, creneau: Creneau, interventionExclue: UUID) {
         val conflits =
             interventions.chevauchements(
                 technicienId = technicien.id,

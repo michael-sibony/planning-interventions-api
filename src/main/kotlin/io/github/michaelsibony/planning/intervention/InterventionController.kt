@@ -23,9 +23,7 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/interventions")
 @Tag(name = "Interventions", description = "Création, affectation sans chevauchement et suivi du statut")
-class InterventionController(
-    private val service: InterventionService,
-) {
+class InterventionController(private val service: InterventionService) {
     @PostMapping
     @Operation(summary = "Créer une intervention à planifier")
     fun creer(
@@ -50,34 +48,24 @@ class InterventionController(
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une intervention")
-    fun obtenir(
-        @PathVariable id: UUID,
-    ): InterventionReponse = service.obtenir(id)
+    fun obtenir(@PathVariable id: UUID): InterventionReponse = service.obtenir(id)
 
     @PutMapping("/{id}/affectation")
     @Operation(summary = "Affecter un technicien (refusé en cas de chevauchement ou de compétence manquante)")
-    fun affecter(
-        @PathVariable id: UUID,
-        @RequestBody requete: AffectationRequete,
-    ): InterventionReponse = service.affecter(id, requete.technicienId)
+    fun affecter(@PathVariable id: UUID, @RequestBody requete: AffectationRequete): InterventionReponse =
+        service.affecter(id, requete.technicienId)
 
     @DeleteMapping("/{id}/affectation")
     @Operation(summary = "Retirer le technicien d'une intervention planifiée")
-    fun desaffecter(
-        @PathVariable id: UUID,
-    ): InterventionReponse = service.desaffecter(id)
+    fun desaffecter(@PathVariable id: UUID): InterventionReponse = service.desaffecter(id)
 
     @PutMapping("/{id}/creneau")
     @Operation(summary = "Déplacer une intervention sur un autre créneau")
-    fun replanifier(
-        @PathVariable id: UUID,
-        @RequestBody requete: CreneauRequete,
-    ): InterventionReponse = service.replanifier(id, requete)
+    fun replanifier(@PathVariable id: UUID, @RequestBody requete: CreneauRequete): InterventionReponse =
+        service.replanifier(id, requete)
 
     @PatchMapping("/{id}/statut")
     @Operation(summary = "Changer le statut (EN_COURS, TERMINEE, ANNULEE)")
-    fun changerStatut(
-        @PathVariable id: UUID,
-        @RequestBody requete: ChangementStatutRequete,
-    ): InterventionReponse = service.changerStatut(id, requete.statut)
+    fun changerStatut(@PathVariable id: UUID, @RequestBody requete: ChangementStatutRequete): InterventionReponse =
+        service.changerStatut(id, requete.statut)
 }

@@ -21,9 +21,7 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/techniciens")
 @Tag(name = "Techniciens", description = "Équipe, compétences, planning et disponibilités")
-class TechnicienController(
-    private val service: TechnicienService,
-) {
+class TechnicienController(private val service: TechnicienService) {
     @PostMapping
     @Operation(summary = "Créer un technicien")
     fun creer(
@@ -53,9 +51,7 @@ class TechnicienController(
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un technicien")
-    fun obtenir(
-        @PathVariable id: UUID,
-    ): TechnicienReponse = service.obtenir(id)
+    fun obtenir(@PathVariable id: UUID): TechnicienReponse = service.obtenir(id)
 
     @PatchMapping("/{id}")
     @Operation(summary = "Modifier un technicien (nom, compétences, activation)")

@@ -14,21 +14,20 @@ object InterventionSpecifications {
         technicienId: UUID?,
         du: Instant?,
         au: Instant?,
-    ): Specification<Intervention> =
-        Specification<Intervention> { racine, _, cb ->
-            val conditions = mutableListOf<Predicate>()
-            if (statut != null) {
-                conditions.add(cb.equal(racine.get<StatutIntervention>("statut"), statut))
-            }
-            if (technicienId != null) {
-                conditions.add(cb.equal(racine.get<Technicien>("technicien").get<UUID>("id"), technicienId))
-            }
-            if (au != null) {
-                conditions.add(cb.lessThan(racine.get<Instant>("debut"), au))
-            }
-            if (du != null) {
-                conditions.add(cb.greaterThan(racine.get<Instant>("fin"), du))
-            }
-            cb.and(*conditions.toTypedArray())
+    ): Specification<Intervention> = Specification<Intervention> { racine, _, cb ->
+        val conditions = mutableListOf<Predicate>()
+        if (statut != null) {
+            conditions.add(cb.equal(racine.get<StatutIntervention>("statut"), statut))
         }
+        if (technicienId != null) {
+            conditions.add(cb.equal(racine.get<Technicien>("technicien").get<UUID>("id"), technicienId))
+        }
+        if (au != null) {
+            conditions.add(cb.lessThan(racine.get<Instant>("debut"), au))
+        }
+        if (du != null) {
+            conditions.add(cb.greaterThan(racine.get<Instant>("fin"), du))
+        }
+        cb.and(*conditions.toTypedArray())
+    }
 }

@@ -94,12 +94,7 @@ class GestionnaireErreurs : ResponseEntityExceptionHandler() {
         return handleExceptionInternal(ex, probleme, headers, status, request)
     }
 
-    private fun probleme(
-        statut: HttpStatus,
-        code: String,
-        titre: String,
-        detail: String,
-    ): ProblemDetail {
+    private fun probleme(statut: HttpStatus, code: String, titre: String, detail: String): ProblemDetail {
         val probleme = ProblemDetail.forStatusAndDetail(statut, detail)
         probleme.title = titre
         probleme.setProperty("code", code)

@@ -1,7 +1,7 @@
 package io.github.michaelsibony.planning.domaine
 
-import io.github.michaelsibony.planning.domaine.StatutIntervention.A_PLANIFIER
 import io.github.michaelsibony.planning.domaine.StatutIntervention.ANNULEE
+import io.github.michaelsibony.planning.domaine.StatutIntervention.A_PLANIFIER
 import io.github.michaelsibony.planning.domaine.StatutIntervention.EN_COURS
 import io.github.michaelsibony.planning.domaine.StatutIntervention.PLANIFIEE
 import io.github.michaelsibony.planning.domaine.StatutIntervention.TERMINEE

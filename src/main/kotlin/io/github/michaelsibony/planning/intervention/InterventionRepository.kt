@@ -7,7 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 import java.util.UUID
 
-interface InterventionRepository : JpaRepository<Intervention, UUID>, JpaSpecificationExecutor<Intervention> {
+interface InterventionRepository :
+    JpaRepository<Intervention, UUID>,
+    JpaSpecificationExecutor<Intervention> {
     /** Interventions du technicien qui occupent une partie de [debut, fin[, en excluant l'intervention donnée. */
     @Query(
         """
@@ -38,10 +40,5 @@ interface InterventionRepository : JpaRepository<Intervention, UUID>, JpaSpecifi
         order by i.debut
         """,
     )
-    fun planning(
-        technicienId: UUID,
-        du: Instant,
-        au: Instant,
-        exclu: StatutIntervention,
-    ): List<Intervention>
+    fun planning(technicienId: UUID, du: Instant, au: Instant, exclu: StatutIntervention): List<Intervention>
 }

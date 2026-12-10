@@ -54,10 +54,7 @@ abstract class TestIntegration {
 
     fun corps(objet: Any): String = json.writeValueAsString(objet)
 
-    fun creerTechnicien(
-        matricule: String,
-        competences: Set<String> = emptySet(),
-    ): TechnicienReponse {
+    fun creerTechnicien(matricule: String, competences: Set<String> = emptySet()): TechnicienReponse {
         val requete =
             TechnicienCreation(
                 nom = "Technicien $matricule",
@@ -67,11 +64,7 @@ abstract class TestIntegration {
         return envoyer(mockMvc.post("/api/techniciens") { jsonDe(requete) })
     }
 
-    fun creerIntervention(
-        debut: Int,
-        fin: Int,
-        competence: String? = null,
-    ): InterventionReponse {
+    fun creerIntervention(debut: Int, fin: Int, competence: String? = null): InterventionReponse {
         val requete =
             InterventionCreation(
                 titre = "Remplacement d'un chauffe-eau",
@@ -83,18 +76,12 @@ abstract class TestIntegration {
         return envoyer(mockMvc.post("/api/interventions") { jsonDe(requete) })
     }
 
-    fun affecter(
-        interventionId: UUID,
-        technicienId: UUID,
-    ): ResultActionsDsl =
+    fun affecter(interventionId: UUID, technicienId: UUID): ResultActionsDsl =
         mockMvc.put("/api/interventions/$interventionId/affectation") {
             jsonDe(AffectationRequete(technicienId))
         }
 
-    fun changerStatut(
-        interventionId: UUID,
-        statut: StatutIntervention,
-    ): ResultActionsDsl =
+    fun changerStatut(interventionId: UUID, statut: StatutIntervention): ResultActionsDsl =
         mockMvc.patch("/api/interventions/$interventionId/statut") {
             jsonDe(ChangementStatutRequete(statut))
         }
@@ -104,10 +91,9 @@ abstract class TestIntegration {
         content = corps(objet)
     }
 
-    private inline fun <reified T> envoyer(resultat: ResultActionsDsl): T =
-        resultat
-            .andExpect { status { isCreated() } }
-            .lire(json)
+    private inline fun <reified T> envoyer(resultat: ResultActionsDsl): T = resultat
+        .andExpect { status { isCreated() } }
+        .lire(json)
 
     companion object {
         val LUNDI: Instant = Instant.parse("2026-12-14T00:00:00Z")

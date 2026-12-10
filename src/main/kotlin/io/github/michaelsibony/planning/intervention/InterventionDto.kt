@@ -21,18 +21,11 @@ data class InterventionCreation(
     val competenceRequise: String? = null,
 )
 
-data class AffectationRequete(
-    val technicienId: UUID,
-)
+data class AffectationRequete(val technicienId: UUID)
 
-data class CreneauRequete(
-    val debut: Instant,
-    val fin: Instant,
-)
+data class CreneauRequete(val debut: Instant, val fin: Instant)
 
-data class ChangementStatutRequete(
-    val statut: StatutIntervention,
-)
+data class ChangementStatutRequete(val statut: StatutIntervention)
 
 data class InterventionReponse(
     val id: UUID,
@@ -50,19 +43,18 @@ data class InterventionReponse(
     val modifieLe: Instant,
 )
 
-fun Intervention.enReponse(): InterventionReponse =
-    InterventionReponse(
-        id = id,
-        titre = titre,
-        description = description,
-        adresse = adresse,
-        debut = debut,
-        fin = fin,
-        dureeMinutes = creneau.duree.toMinutes(),
-        competenceRequise = competenceRequise,
-        technicienId = technicien?.id,
-        statut = statut,
-        transitionsPossibles = statut.transitionsPossibles,
-        creeLe = creeLe,
-        modifieLe = modifieLe,
-    )
+fun Intervention.enReponse(): InterventionReponse = InterventionReponse(
+    id = id,
+    titre = titre,
+    description = description,
+    adresse = adresse,
+    debut = debut,
+    fin = fin,
+    dureeMinutes = creneau.duree.toMinutes(),
+    competenceRequise = competenceRequise,
+    technicienId = technicien?.id,
+    statut = statut,
+    transitionsPossibles = statut.transitionsPossibles,
+    creeLe = creeLe,
+    modifieLe = modifieLe,
+)

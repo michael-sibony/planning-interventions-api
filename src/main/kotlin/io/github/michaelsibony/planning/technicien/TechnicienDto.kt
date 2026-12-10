@@ -33,12 +33,11 @@ data class TechnicienReponse(
     val creeLe: Instant,
 )
 
-fun Technicien.enReponse(): TechnicienReponse =
-    TechnicienReponse(
-        id = id,
-        matricule = matricule,
-        nom = nom,
-        competences = competences.toSortedSet(),
-        actif = actif,
-        creeLe = creeLe,
-    )
+fun Technicien.enReponse(): TechnicienReponse = TechnicienReponse(
+    id = id,
+    matricule = matricule,
+    nom = nom,
+    competences = competences.toSortedSet(),
+    actif = actif,
+    creeLe = creeLe,
+)

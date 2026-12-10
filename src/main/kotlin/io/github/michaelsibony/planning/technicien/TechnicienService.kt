@@ -46,20 +46,13 @@ class TechnicienService(
     fun obtenir(id: UUID): TechnicienReponse = charger(id).enReponse()
 
     @Transactional(readOnly = true)
-    fun lister(
-        actif: Boolean?,
-        page: Int?,
-        taille: Int?,
-    ): PageReponse<TechnicienReponse> {
+    fun lister(actif: Boolean?, page: Int?, taille: Int?): PageReponse<TechnicienReponse> {
         val requete = Pagination.requete(page, taille, Sort.by("nom", "id"))
         val resultat = if (actif == null) techniciens.findAll(requete) else techniciens.findByActif(actif, requete)
         return resultat.enPageReponse { it.enReponse() }
     }
 
-    fun modifier(
-        id: UUID,
-        requete: TechnicienModification,
-    ): TechnicienReponse {
+    fun modifier(id: UUID, requete: TechnicienModification): TechnicienReponse {
         val technicien = charger(id)
         requete.nom?.let { technicien.nom = it.trim() }
         requete.competences?.let {
@@ -72,11 +65,7 @@ class TechnicienService(
 
     /** Interventions du technicien qui recouvrent la période [du, au[, hors annulations. */
     @Transactional(readOnly = true)
-    fun planning(
-        id: UUID,
-        du: Instant,
-        au: Instant,
-    ): List<InterventionReponse> {
+    fun planning(id: UUID, du: Instant, au: Instant): List<InterventionReponse> {
         charger(id)
         if (!du.isBefore(au)) {
             throw DonneesInvalidesException("Le début de la période doit précéder sa fin")
@@ -86,11 +75,7 @@ class TechnicienService(
 
     /** Techniciens actifs libres sur tout le créneau, éventuellement filtrés par compétence. */
     @Transactional(readOnly = true)
-    fun disponibles(
-        debut: Instant,
-        fin: Instant,
-        competence: String?,
-    ): List<TechnicienReponse> {
+    fun disponibles(debut: Instant, fin: Instant, competence: String?): List<TechnicienReponse> {
         val creneau = Creneau(debut, fin)
         val occupants = StatutIntervention.OCCUPANT_L_AGENDA
         val resultat =
