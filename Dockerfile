@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- Étape 1 : compilation (Gradle + JDK 21) ---------------------------------------------------
-FROM gradle:8.14.8-jdk21 AS build
+FROM gradle:9.9.3-jdk21 AS build
 
 WORKDIR /workspace
 COPY settings.gradle.kts build.gradle.kts gradle.properties ./
