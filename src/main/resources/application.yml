@@ -1,0 +1,39 @@
+# Valeurs par défaut pour un poste de développement. En production, chaque clé se surcharge par
+# variable d'environnement (ex. SPRING_DATASOURCE_URL, SPRING_DATASOURCE_PASSWORD).
+spring:
+  application:
+    name: planning-interventions-api
+  datasource:
+    url: jdbc:postgresql://localhost:5432/planning
+    username: planning
+    password: planning
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
