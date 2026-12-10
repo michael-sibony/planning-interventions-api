@@ -15,7 +15,6 @@ concurrency:
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
-  GRADLE_VERSION: "8.14.8"
 
 jobs:
   lint:
@@ -30,32 +29,16 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
 
       - name: ktlint
         id: ktlint
-        run: gradle ktlintCheck --continue
+        run: ./gradlew ktlintCheck --continue
 
       - name: Corrections proposées par ktlintFormat
         if: failure() && steps.ktlint.outcome == 'failure'
         run: |
-          gradle ktlintFormat --continue || true
+          ./gradlew ktlintFormat --continue || true
           git diff
-
-      - name: Génération du wrapper Gradle
-        if: always()
-        run: gradle wrapper --gradle-version "$GRADLE_VERSION" --distribution-type bin
-
-      - name: Wrapper Gradle généré
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: gradle-wrapper
-          path: |
-            gradlew
-            gradlew.bat
-            gradle/wrapper/
 
   tests:
     name: Tests et build
@@ -69,11 +52,9 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
 
       - name: Tests (JUnit 5, H2) et construction du jar
-        run: gradle test bootJar
+        run: ./gradlew test bootJar
 
       - name: Rapports de tests et de couverture
         if: always()

@@ -1,0 +1,74 @@
+# Équivalent GitLab CI du workflow GitHub Actions (.github/workflows/ci.yml) :
+# ktlint, tests JUnit, image Docker poussée sur le registre du projet après un test de fumée.
+
+stages:
+  - lint
+  - test
+  - build
+  - release
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle-home"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  IMAGE_SHA: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+default:
+  interruptible: true
+
+.gradle:
+  image: eclipse-temurin:21-jdk
+  cache:
+    key:
+      files: [gradle/wrapper/gradle-wrapper.properties, build.gradle.kts]
+    paths:
+      - .gradle-home/caches
+      - .gradle-home/wrapper
+
+.docker:
+  image: docker:29
+  services:
+    - docker:29-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+ktlint:
+  extends: .gradle
+  stage: lint
+  script:
+    - ./gradlew ktlintCheck
+
+tests:
+  extends: .gradle
+  stage: test
+  script:
+    - ./gradlew test bootJar
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/TEST-*.xml
+    paths:
+      - build/reports/
+
+image:
+  extends: .docker
+  stage: build
+  script:
+    - apk add --no-cache curl jq
+    - docker build --pull -t "$IMAGE_SHA" .
+    - test "$(docker run --rm --entrypoint id "$IMAGE_SHA" -u)" = "10001"
+    - IMAGE_API="$IMAGE_SHA" docker compose up --detach --no-build --wait --wait-timeout 180
+    - sh scripts/test-fumee.sh http://docker:8080
+    - docker compose down --volumes
+    - docker push "$IMAGE_SHA"
+
+latest:
+  extends: .docker
+  stage: release
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - docker pull "$IMAGE_SHA"
+    - docker tag "$IMAGE_SHA" "$CI_REGISTRY_IMAGE:latest"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
